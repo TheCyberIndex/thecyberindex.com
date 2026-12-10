@@ -1,0 +1,211 @@
+/* TheCyberIndex 3.0 (2026-12-09): matched to the A9 "MacBook" theme — macOS dark mode.
+   Frosted glass panes over a graphite wallpaper with slow-drifting Siri-coloured orbs; hairline borders, small radii,
+   system blue (#0a84ff), SF / Segoe type. No glow, no neon, no heavy shadows — calm, like System Settings. */
+:root{
+  --ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+  --mono:"SF Mono",ui-monospace,Menlo,"Cascadia Code",Consolas,monospace;
+  /* palette (macOS dark mode) */
+  --fg:#f5f5f7; --fg2:rgba(235,235,245,.74); --dim:rgba(235,235,245,.55); --faint:rgba(235,235,245,.4);
+  --hair:rgba(255,255,255,.1); --hair-hi:rgba(255,255,255,.18); --edge:rgba(255,255,255,.13);
+  --box:rgba(255,255,255,.055); --fill:rgba(255,255,255,.08); --fill2:rgba(255,255,255,.12); --sel:rgba(255,255,255,.14);
+  --link:#4aa3ff; --acc:#0a84ff; --acc-fill:#0a7aff; --acc-sel:#0a62d6;
+  --red:#ff6961; --green:#30d158; --amber:#ffd60a; --info:#64d2ff; --term:#5fd394;
+  /* panes + depth */
+  --glass:rgba(30,30,36,.5); --glass-hi:rgba(40,40,48,.66); --glass-pop:rgba(28,28,34,.78);
+  --blur:blur(30px) saturate(190%);
+  --shadow:0 16px 44px rgba(0,0,0,.5),0 2px 8px rgba(0,0,0,.28);
+  --inset:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 .5px rgba(255,255,255,.06);
+  --wall:linear-gradient(172deg,#101018 0%,#09090e 48%,#040406 100%);
+  --r:12px; --r-s:7px;
+  /* phase accents — solid system colours, no glow */
+  --linux:#f2c14e; --windows:#41b3ff; --macos:#c0c6d2; --recon:#4aa3ff; --enum:#30d1c8; --exploit:#ff6961; --webapp:#ff8c42; --privesc:#ffb340; --persist:#c77dff; --creds:#30d158; --ai:#ff5f9e; --foundations:#8c8aff;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; color:var(--fg); font:14px/1.55 var(--ui); -webkit-font-smoothing:antialiased;
+  background:var(--wall) fixed; min-height:100vh;
+}
+a{color:var(--link); text-decoration:none}
+a:hover{text-decoration:underline}
+::selection{background:rgba(10,132,255,.45); color:#fff}
+
+/* drifting Siri-coloured wallpaper orbs (the A9 MacBook backdrop) */
+.orbs{position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden}
+.orbs i{position:absolute; border-radius:50%; opacity:.8; will-change:transform}
+.orbs .o1{left:-14vmax; top:-18vmax; width:62vmax; height:62vmax; background:radial-gradient(circle,rgba(94,92,230,.5),transparent 64%); animation:orb1 72s ease-in-out infinite alternate, breath 7s ease-in-out infinite alternate}
+.orbs .o2{right:-16vmax; bottom:-20vmax; width:62vmax; height:62vmax; background:radial-gradient(circle,rgba(255,149,0,.28),transparent 64%); animation:orb2 90s ease-in-out infinite alternate, breath 9s ease-in-out -3s infinite alternate}
+.orbs .o3{right:2vmax; top:-12vmax; width:48vmax; height:48vmax; background:radial-gradient(circle,rgba(255,55,95,.3),transparent 64%); animation:orb3 80s ease-in-out infinite alternate, breath 8s ease-in-out -5s infinite alternate}
+.orbs .o4{left:10vmax; bottom:-14vmax; width:44vmax; height:44vmax; background:radial-gradient(circle,rgba(48,213,200,.24),transparent 64%); animation:orb4 100s ease-in-out infinite alternate, breath 11s ease-in-out -2s infinite alternate}
+@keyframes orb1{to{transform:translate(16vmax,12vmax)}}
+@keyframes orb2{to{transform:translate(-14vmax,-10vmax)}}
+@keyframes orb3{to{transform:translate(-10vmax,14vmax)}}
+@keyframes orb4{to{transform:translate(12vmax,-12vmax)}}
+@keyframes breath{to{opacity:.55}}
+
+.wrap{position:relative; z-index:1; max-width:1120px; margin:0 auto; padding:0 20px 70px; overflow-x:hidden}
+
+/* ---- full-width menu bar (replicates the A9 "Archive Search" topbar) ---- */
+.top{position:sticky; top:10px; z-index:50; margin:10px 10px 0; display:flex; align-items:center; gap:10px;
+  padding:8px 12px; border-radius:14px;
+  background:var(--glass); border:1px solid var(--hair); backdrop-filter:var(--blur); -webkit-backdrop-filter:var(--blur);
+  box-shadow:0 10px 30px rgba(0,0,0,.35),var(--inset)}
+.top-home{width:34px; height:34px; flex:none; display:grid; place-items:center; border-radius:8px; border:1px solid var(--edge);
+  background:var(--fill); color:var(--fg2); cursor:pointer; box-shadow:var(--inset); transition:background .15s, color .15s}
+.top-home:hover{background:var(--fill2); color:var(--fg)}
+.top-brand{display:flex; align-items:center; gap:7px; min-width:0; font-size:14.5px}
+.top-brand b{font-weight:700; color:var(--fg); white-space:nowrap}
+.top-brand .sep{color:var(--faint)}
+.top-brand .cur{color:var(--fg2); font-weight:500; white-space:nowrap}
+.top-spacer{flex:1}
+.top .kbd{color:var(--dim); font-size:12px; white-space:nowrap}
+.top .kbd b{color:var(--fg2); font-weight:600; border:1px solid var(--edge); border-radius:5px; padding:1px 6px; margin:0 1px}
+
+/* ---- Pages dropdown (top-right) ---- */
+.menu-wrap{position:relative; flex:none}
+.menu-btn{display:inline-flex; align-items:center; gap:6px; height:32px; padding:0 11px 0 13px; border-radius:8px;
+  border:1px solid var(--edge); background:var(--fill); color:var(--fg2); font:600 13px var(--ui); cursor:pointer; box-shadow:var(--inset);
+  transition:background .15s, color .15s}
+.menu-btn:hover{background:var(--fill2); color:var(--fg)}
+.menu-btn svg{transition:transform .18s; opacity:.8}
+.menu-btn[aria-expanded="true"]{background:var(--fill2); color:var(--fg)}
+.menu-btn[aria-expanded="true"] svg{transform:rotate(180deg)}
+.menu-pop{position:absolute; right:0; top:calc(100% + 8px); min-width:210px; padding:6px; border-radius:12px; z-index:60;
+  background:var(--glass-pop); border:1px solid var(--hair-hi); backdrop-filter:var(--blur); -webkit-backdrop-filter:var(--blur);
+  box-shadow:var(--shadow)}
+.menu-pop[hidden]{display:none}
+.menu-pop a{display:flex; align-items:center; gap:10px; padding:9px 11px; border-radius:8px; color:var(--fg2);
+  font:500 13.5px var(--ui); cursor:pointer; white-space:nowrap}
+.menu-pop a:hover{background:var(--fill); color:var(--fg); text-decoration:none}
+.menu-pop a.on{background:var(--fill); color:var(--fg)}
+.menu-pop a .mi{width:8px; height:8px; border-radius:50%; background:var(--c,var(--acc)); flex:none}
+.menu-pop a .ext{margin-left:auto; color:var(--faint)}
+.menu-pop .sep{height:1px; background:var(--hair); margin:5px 4px}
+
+/* ---- pages ---- */
+.page[hidden]{display:none}
+.page-head{text-align:center; padding:56px 0 30px}
+.page-head h1{font-size:clamp(28px,4.5vw,42px); font-weight:700; letter-spacing:-.02em; margin:0 0 9px; color:var(--fg)}
+.page-head p{color:var(--fg2); margin:0 auto; max-width:540px; font-size:15px}
+
+/* ---- hero + search ---- */
+.hero{text-align:center; padding:50px 0 20px}
+/* Banner logo: wide, transparent-background neon artwork — show it whole at its
+   natural aspect ratio. No crop, no box/shadow: the artwork carries its own glow. */
+.hero-logo{width:auto; max-width:min(560px,92%); height:auto; object-fit:contain;
+  margin:0 auto 18px; display:block}
+.hero .tagline{color:var(--fg); margin:0 auto; font-size:clamp(19px,2.6vw,24px); font-weight:600; letter-spacing:-.01em}
+
+/* rounded search bar wrapped in an animated Axiom-orb glow (the one A9 glow exception).
+   The colour wheel is spun in place via an animated @property angle — rotating the box itself
+   would sweep the wide element vertical and smear a beam down the page. */
+@property --tci-a{syntax:'<angle>'; inherits:false; initial-value:0deg}
+.search{position:relative; max-width:620px; margin:30px auto 12px; border-radius:18px}
+.search::before{content:""; position:absolute; inset:-5px; border-radius:23px; z-index:0; pointer-events:none;
+  background:conic-gradient(from var(--tci-a),#ff2d95,#b23cff,#2f6bff,#16d6ff,#2cf2a8,#ffd166,#ff6ad5,#ff2d95);
+  filter:blur(13px); opacity:.8; animation:searchGlow 7s linear infinite}
+.search::after{content:""; position:absolute; inset:-2px; border-radius:20px; z-index:0; pointer-events:none;
+  background:conic-gradient(from calc(var(--tci-a) + 180deg),#ff2d95,#b23cff,#2f6bff,#16d6ff,#2cf2a8,#ffd166,#ff6ad5,#ff2d95);
+  filter:blur(4px); opacity:.55; animation:searchGlow 7s linear infinite}
+.search:focus-within::before{opacity:1; filter:blur(16px)}
+.search input{position:relative; z-index:1; width:100%; height:54px; padding:0 48px 0 46px; font:16px var(--ui); color:var(--fg);
+  background:#13141d; border:1px solid var(--edge); border-radius:18px; outline:none;
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.4)}
+.search input:focus{border-color:rgba(255,255,255,.22)}
+.search input::placeholder{color:var(--dim)}
+.search .ico{position:absolute; z-index:2; left:17px; top:50%; transform:translateY(-50%); color:var(--dim); pointer-events:none}
+.search .clear{position:absolute; z-index:2; right:11px; top:50%; transform:translateY(-50%); background:var(--fill); border:0; color:var(--fg2);
+  font-size:17px; line-height:1; cursor:pointer; width:27px; height:27px; border-radius:50%; display:none}
+.search .clear:hover{background:var(--fill2); color:var(--fg)}
+.search.has .clear{display:grid; place-items:center}
+@keyframes searchGlow{to{--tci-a:360deg}}
+.count{text-align:center; color:var(--dim); font-size:12.5px; min-height:17px; margin-bottom:14px}
+
+/* ---- landing hint (shown until a search / filter is made) ---- */
+.hint{text-align:center; color:var(--dim); font-size:14px; padding:40px 20px 10px; line-height:1.7}
+.hint b{color:var(--fg2); font-weight:600}
+.hint .kbd{color:var(--fg2); font-weight:600; border:1px solid var(--edge); border-radius:5px; padding:1px 6px}
+
+/* ---- phase chips: macOS pills ---- */
+.chips{display:flex; flex-wrap:wrap; gap:7px; justify-content:center; margin:0 auto 24px; max-width:820px}
+.chip{display:inline-flex; align-items:center; gap:7px; padding:5px 12px; border-radius:999px; cursor:pointer;
+  background:var(--fill); border:1px solid var(--hair); color:var(--fg2); font:500 13px var(--ui); white-space:nowrap;
+  box-shadow:var(--inset),0 1px 1.5px rgba(0,0,0,.25); transition:background .15s, color .15s}
+.chip:hover{background:var(--fill2); color:var(--fg)}
+.chip .dot{width:8px; height:8px; border-radius:50%; background:var(--c,var(--acc)); flex:none}
+.chip.on{background:var(--acc-fill); border-color:transparent; color:#fff; font-weight:600}
+.chip.on .dot{background:rgba(255,255,255,.9)}
+.chip .n{color:var(--dim); font-weight:500}
+.chip.on .n{color:rgba(255,255,255,.75)}
+
+/* ---- phase section heading ---- */
+.phase-h{display:flex; align-items:center; gap:10px; margin:30px 2px 2px; padding-bottom:9px; border-bottom:1px solid var(--hair)}
+.phase-h .tile{width:22px; height:22px; border-radius:6px; flex:none; display:grid; place-items:center;
+  background:var(--c,var(--acc)); box-shadow:inset 0 .5px 0 rgba(255,255,255,.3),0 1px 2px rgba(0,0,0,.35)}
+.phase-h .tile::after{content:""; width:8px; height:8px; border-radius:2px; background:rgba(255,255,255,.9)}
+.phase-h h2{margin:0; font-size:17px; font-weight:700; letter-spacing:-.01em}
+.phase-h p{margin:0; color:var(--dim); font-size:12.5px}
+.phase-wrap{margin-bottom:4px}
+
+/* ---- card grid (System Settings grouped boxes) ---- */
+.grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:12px; margin-top:14px}
+.card{position:relative; min-width:0; background:var(--box); border:1px solid var(--hair); border-radius:var(--r); padding:15px 15px 13px;
+  box-shadow:var(--inset); display:flex; flex-direction:column; transition:background .15s, border-color .15s}
+.card:hover{background:var(--fill); border-color:var(--hair-hi)}
+.card-top{display:flex; align-items:center; gap:8px; margin-bottom:8px}
+.card-top .ph{width:7px; height:7px; border-radius:50%; background:var(--c,var(--acc)); flex:none}
+.card-top .tool{font-size:11px; font-weight:600; letter-spacing:.02em; text-transform:uppercase; color:var(--dim)}
+.card-top .danger{margin-left:auto; font-size:10.5px; font-weight:600; color:#ffe48a; border:1px solid rgba(255,214,10,.4);
+  background:rgba(255,214,10,.12); padding:1px 7px; border-radius:999px}
+.card h3{margin:0 0 5px; font-size:15px; font-weight:600; letter-spacing:-.01em}
+.card .desc{color:var(--fg2); font-size:13px; margin:0 0 11px; flex:1}
+.card .ref{font-size:12.5px; margin:-4px 0 10px}
+
+/* code block w/ copy — macOS Terminal: dark surface, soft green mono, no glow */
+/* code block — each command is its own terminal line with its own copy button */
+.code{min-width:0; max-width:100%; margin-top:auto; display:flex; flex-direction:column; gap:6px}
+.cmd-line{position:relative; min-width:0}
+.cmd-line pre{margin:0; background:rgba(0,0,0,.3); border:1px solid var(--hair); border-radius:8px; padding:10px 42px 10px 12px;
+  overflow-x:auto; font:12.5px/1.5 var(--mono); color:var(--term); white-space:pre; scrollbar-width:thin}
+.cmd-line pre::-webkit-scrollbar{height:6px}
+.cmd-line pre::-webkit-scrollbar-thumb{background:rgba(255,255,255,.16); border-radius:99px}
+.copy{position:absolute; top:50%; transform:translateY(-50%); right:7px; width:28px; height:28px; border-radius:6px; border:1px solid var(--edge);
+  background:var(--fill); color:var(--fg2); cursor:pointer; display:grid; place-items:center;
+  box-shadow:var(--inset); transition:background .15s, color .15s}
+.copy:hover{background:var(--fill2); color:var(--fg)}
+.copy.done{color:var(--green); border-color:rgba(48,209,88,.5)}
+
+/* notes — prose shown AFTER the code, never inside it */
+.note{margin-top:10px; font-size:12.5px; line-height:1.55; color:var(--dim)}
+.note-k{display:inline-block; font-size:10px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--fg2);
+  background:var(--fill); border:1px solid var(--hair); border-radius:5px; padding:1px 6px; margin-right:6px; vertical-align:1px}
+
+.tags{display:flex; flex-wrap:wrap; gap:6px; margin-top:11px}
+.tag{font-size:11px; color:var(--dim); background:var(--fill); border:1px solid var(--hair); border-radius:5px; padding:2px 7px; cursor:pointer}
+.tag:hover{color:var(--link); border-color:var(--edge)}
+
+.empty{text-align:center; color:var(--fg2); padding:64px 20px}
+.empty b{display:block; color:var(--fg); font-size:16px; margin-bottom:6px; font-weight:600}
+
+/* ---- training (Keep Learning page) + footer ---- */
+.train-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:11px}
+.train-card{display:block; background:var(--box); border:1px solid var(--hair); border-radius:10px; padding:13px 15px; box-shadow:var(--inset); transition:background .15s}
+.train-card:hover{background:var(--fill); text-decoration:none}
+.train-card b{color:var(--fg); display:block; margin-bottom:3px; font-weight:600}
+.train-card span{color:var(--dim); font-size:12.5px}
+footer{margin-top:54px; text-align:center; color:var(--dim); font-size:12.5px; border-top:1px solid var(--hair); padding-top:22px}
+footer .warn{color:#ffe48a; margin-bottom:6px}
+
+.toast{position:fixed; left:50%; bottom:24px; transform:translate(-50%,16px); background:var(--glass-pop); color:var(--fg);
+  border:1px solid var(--hair-hi); border-radius:12px; padding:9px 17px; font:500 13px var(--ui); opacity:0; pointer-events:none;
+  backdrop-filter:var(--blur); -webkit-backdrop-filter:var(--blur); box-shadow:var(--shadow); transition:opacity .2s, transform .2s; z-index:200}
+.toast.on{opacity:1; transform:translate(-50%,0)}
+
+@media(max-width:600px){
+  .wrap{padding:0 14px 54px}
+  .hero{padding:34px 0 16px}
+  .grid{grid-template-columns:1fr}
+  .top .kbd{display:none}
+  .top-brand .sep,.top-brand .cur{display:none}
+}
+@media(prefers-reduced-motion:reduce){.orbs i{animation:none!important} *{transition:none!important}}
