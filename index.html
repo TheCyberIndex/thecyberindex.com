@@ -6,7 +6,7 @@
 <title>TheCyberIndex — quick security reference</title>
 <meta name="description" content="A fast, searchable reference for ethical hacking and cybersecurity — commands, concepts and references, built for finding not reading.">
 <link rel="icon" href="assets/logo/logo.png">
-<link rel="stylesheet" href="css/tci.css?v=3proto17">
+<link rel="stylesheet" href="css/tci.css?v=3proto19">
 </head>
 <body>
 
@@ -30,11 +30,17 @@
   </div>
 </header>
 
+<!-- clock + Axiom, pinned to the page's top-right (home page only) -->
+<div class="tci-corner">
+  <div class="tci-clock"><b></b><span></span></div>
+  <div class="tci-axiom" aria-hidden="true"><div class="mt-body"><pre class="mt-bg"></pre><pre class="mt-fx"></pre><pre class="mt-art"></pre></div></div>
+</div>
+
 <div class="wrap">
 
   <main class="page" id="page-home">
     <div class="hero">
-      <img class="hero-logo" src="assets/logo/logo.png?v=3proto17" alt="TheCyberIndex">
+      <img class="hero-logo" src="assets/logo/logo.png?v=3proto19" alt="TheCyberIndex">
       <div class="search" id="searchBox">
         <svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
         <input id="q" type="text" placeholder="Search commands, fixes & references…" autocomplete="off" spellcheck="false" aria-label="Search">
@@ -62,7 +68,8 @@
 </div>
 
 <div class="toast" id="toast"></div>
-<script src="data/snippets.js?v=3proto17"></script>
-<script src="js/tci.js?v=3proto17"></script>
+<script src="data/snippets.js?v=3proto19"></script>
+<script src="js/axiom.js?v=3proto19"></script>
+<script src="js/tci.js?v=3proto19"></script>
 </body>
 </html>

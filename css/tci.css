@@ -89,6 +89,24 @@ a:hover{text-decoration:underline}
 
 /* ---- hero + search ---- */
 .hero{text-align:center; padding:50px 0 20px}
+
+/* ---- the clock + Axiom, pinned to the page's top-right (home page only) ---- */
+.tci-corner{display:none; position:absolute; top:72px; right:28px; z-index:3; flex-direction:column; align-items:center; text-align:center}
+body:has(#page-home:not([hidden])) .tci-corner{display:flex}
+.tci-clock{display:flex; flex-direction:column; align-items:center; gap:2px; color:var(--dim); font:400 12.5px/1.3 var(--ui); opacity:.85}
+.tci-clock b{font-size:15px; font-weight:500; font-variant-numeric:tabular-nums; color:var(--fg)}
+.tci-clock span{font-size:12.5px}
+.tci-axiom{position:relative; width:19em; height:15.7em; margin-top:8px; font-size:8.5px; line-height:1.12}
+.tci-axiom .mt-body{position:absolute; inset:0; overflow:visible; background:none; cursor:pointer}
+.tci-axiom .mt-body pre{position:absolute; left:50%; top:0; margin:0; transform:translateX(-50%); white-space:pre; font:700 8.5px/1.12 Consolas,ui-monospace,monospace; color:var(--info); pointer-events:none}
+.tci-axiom .mt-art{background:linear-gradient(100deg,#64d2ff,#0a84ff 30%,#8c8aff 52%,#bf5af2 72%,#ff375f); background-size:260% 100%;
+  -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 0 6px rgba(140,138,255,.5)); animation:tciAxiom 7s ease-in-out infinite alternate}
+@keyframes tciAxiom{0%{background-position:0% 50%}100%{background-position:100% 50%}}
+@media(prefers-reduced-motion:reduce){ .tci-axiom .mt-art{animation:none} }
+/* on narrow screens the margin disappears — hide this decorative corner so it never covers the hero */
+@media(max-width:1100px){ body:has(#page-home:not([hidden])) .tci-corner{display:none} }
+
 /* Banner logo: wide, transparent-background neon artwork — show it whole at its
    natural aspect ratio. No crop, no box/shadow: the artwork carries its own glow. */
 .hero-logo{width:auto; max-width:min(560px,92%); height:auto; object-fit:contain;
