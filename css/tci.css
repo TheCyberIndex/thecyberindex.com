@@ -48,7 +48,7 @@ a:hover{text-decoration:underline}
 @keyframes orb4{to{transform:translate(12vmax,-12vmax)}}
 @keyframes breath{to{opacity:.55}}
 
-.wrap{position:relative; z-index:1; max-width:1120px; margin:0 auto; padding:0 20px 70px; overflow-x:hidden}
+.wrap{position:relative; z-index:1; max-width:1120px; margin:0 auto; padding:0 20px 70px; overflow-x:clip}
 
 /* ---- full-width menu bar (hidden on the home page; the gear menu replaces it there) ---- */
 body:has(#page-home:not([hidden])) .top{display:none}
@@ -131,11 +131,12 @@ body:has(#page-home:not([hidden])) .tci-corner{display:flex}
 /* on narrow screens the margin disappears — hide this decorative corner so it never covers the hero */
 @media(max-width:1100px){ body:has(#page-home:not([hidden])) .tci-corner{display:none} }
 
-/* Wordmark: "glitch / RGB-split" logotype. A condensed monospaced word in near-white with two offset colour
-   channels (cyan + magenta) screened over it for a permanent chromatic-aberration fringe, plus intermittent
-   glitch slices. isolation:isolate keeps the screen blend inside the mark. */
+/* Wordmark: "glitch / RGB-split" logotype. A condensed near-white word with two offset colour channels
+   (cyan + magenta) sitting BEHIND it (z-index:-1) so their edges peek out as a chromatic-aberration fringe,
+   plus intermittent glitch slices. No mix-blend-mode / isolation here on purpose: that combo renders the mark
+   into a buffer clipped to this box and chops the glow under GPU compositing. */
 .hero-mark{position:relative; display:flex; justify-content:center; align-items:center;
-  margin:0 auto 22px; min-height:108px; isolation:isolate}
+  margin:0 auto 22px; min-height:108px}
 /* The whole effect is tuned from these variables — change them to retune the lettering end to end:
      --wm-font  typeface stack      --wm-base  core letter colour
      --wm-c1    cyan channel        --wm-c2    magenta channel      --wm-halo  glow colour
@@ -151,46 +152,51 @@ html[data-theme="space"]{--wm-base:#eef1ff; --wm-c1:#5ac8ff; --wm-c2:#b26bff; --
   font-family:var(--wm-font); font-weight:600; font-stretch:condensed; font-size:clamp(38px,8vw,72px);
   line-height:1.06; padding-bottom:.08em; letter-spacing:.012em;
   transform:skewX(-9deg) scaleX(.97); transform-origin:center;
-  color:var(--wm-base); text-shadow:0 0 .3em var(--wm-halo), 0 3px 26px rgba(0,0,0,.5);
+  color:var(--wm-base);
+  /* layered halo: tight -> wide, so every glyph (including the end letters) radiates a soft afterglow
+     that fades naturally outward with no boundary */
+  text-shadow:0 0 .16em var(--wm-halo), 0 0 .42em var(--wm-halo), 0 0 .9em var(--wm-halo), 0 3px 24px rgba(0,0,0,.45);
   -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility}
 .hero-word::before,.hero-word::after{content:attr(data-text); position:absolute; left:0; top:0; width:100%; height:100%;
-  padding-bottom:.08em; pointer-events:none; mix-blend-mode:screen; background:transparent}
+  padding-bottom:.08em; pointer-events:none; z-index:-1; background:transparent}
 .hero-word::before{color:var(--wm-c2); transform:translate(-.045em,.01em); text-shadow:0 0 .24em var(--wm-c2);
   animation:wmMag 13s steps(1,end) infinite}
 .hero-word::after{color:var(--wm-c1); transform:translate(.045em,-.01em); text-shadow:0 0 .24em var(--wm-c1);
   animation:wmCyan 13s steps(1,end) infinite}
-/* Two short triple-stutter bursts per ~13s cycle — long calm resting stretches between them. */
+/* Two short triple-stutter bursts per ~13s cycle (RGB-offset jitter), long calm rests between.
+   NO clip-path here on purpose: clip-path:inset(0) would clip each channel's glow to its own box
+   and chop the glow at a hard edge. The glitch is done entirely with position jumps. */
 @keyframes wmCyan{
-  0%,31%{transform:translate(.045em,-.01em); clip-path:inset(0 0 0 0)}
-  31.6%{transform:translate(.14em,-.03em); clip-path:inset(6% 0 80% 0)}
-  32.2%{transform:translate(-.07em,0); clip-path:inset(64% 0 6% 0)}
-  32.8%{transform:translate(.1em,-.02em); clip-path:inset(40% 0 34% 0)}
-  33.4%,66%{transform:translate(.045em,-.01em); clip-path:inset(0 0 0 0)}
-  66.6%{transform:translate(-.1em,.02em); clip-path:inset(26% 0 50% 0)}
-  67.2%{transform:translate(.09em,0); clip-path:inset(72% 0 4% 0)}
-  67.8%,100%{transform:translate(.045em,-.01em); clip-path:inset(0 0 0 0)}
+  0%,31%{transform:translate(.045em,-.01em)}
+  31.6%{transform:translate(.14em,-.03em)}
+  32.2%{transform:translate(-.07em,0)}
+  32.8%{transform:translate(.1em,-.02em)}
+  33.4%,66%{transform:translate(.045em,-.01em)}
+  66.6%{transform:translate(-.1em,.02em)}
+  67.2%{transform:translate(.09em,0)}
+  67.8%,100%{transform:translate(.045em,-.01em)}
 }
 @keyframes wmMag{
-  0%,31%{transform:translate(-.045em,.01em); clip-path:inset(0 0 0 0)}
-  31.6%{transform:translate(-.14em,.03em); clip-path:inset(10% 0 74% 0)}
-  32.2%{transform:translate(.07em,0); clip-path:inset(58% 0 10% 0)}
-  32.8%{transform:translate(-.1em,.02em); clip-path:inset(44% 0 30% 0)}
-  33.4%,66%{transform:translate(-.045em,.01em); clip-path:inset(0 0 0 0)}
-  66.6%{transform:translate(.1em,-.02em); clip-path:inset(30% 0 46% 0)}
-  67.2%{transform:translate(-.09em,0); clip-path:inset(68% 0 8% 0)}
-  67.8%,100%{transform:translate(-.045em,.01em); clip-path:inset(0 0 0 0)}
+  0%,31%{transform:translate(-.045em,.01em)}
+  31.6%{transform:translate(-.14em,.03em)}
+  32.2%{transform:translate(.07em,0)}
+  32.8%{transform:translate(-.1em,.02em)}
+  33.4%,66%{transform:translate(-.045em,.01em)}
+  66.6%{transform:translate(.1em,-.02em)}
+  67.2%{transform:translate(-.09em,0)}
+  67.8%,100%{transform:translate(-.045em,.01em)}
 }
 @media(prefers-reduced-motion:reduce){ .hero-word::before,.hero-word::after{animation:none} }
 /* a narrow halo that hugs the wordmark (not a page-wide wash) */
 .hero-glow{position:absolute; z-index:0; top:50%; left:50%; transform:translate(-50%,-50%);
-  width:min(430px,84%); height:118px; border-radius:50%; pointer-events:none;
+  width:min(760px,98%); height:210px; border-radius:50%; pointer-events:none;
   background:
-    radial-gradient(42% 60% at 30% 46%, rgba(255,45,149,.52), transparent 70%),
-    radial-gradient(44% 62% at 50% 40%, rgba(178,60,255,.48), transparent 72%),
-    radial-gradient(44% 62% at 68% 52%, rgba(47,107,255,.50), transparent 72%),
-    radial-gradient(40% 58% at 82% 46%, rgba(22,214,255,.42), transparent 70%);
-  filter:blur(30px) saturate(125%); opacity:.8}
-@media(max-width:560px){ .hero-mark{min-height:84px} .hero-glow{width:min(320px,88%); height:92px; filter:blur(24px)} }
+    radial-gradient(40% 58% at 26% 46%, rgba(255,45,149,.40), transparent 72%),
+    radial-gradient(42% 60% at 46% 40%, rgba(178,60,255,.38), transparent 74%),
+    radial-gradient(42% 60% at 64% 52%, rgba(47,107,255,.40), transparent 74%),
+    radial-gradient(40% 58% at 84% 46%, rgba(22,214,255,.34), transparent 72%);
+  filter:blur(44px) saturate(120%); opacity:.72}
+@media(max-width:560px){ .hero-mark{min-height:84px} .hero-glow{width:min(480px,98%); height:150px; filter:blur(32px)} }
 .hero .tagline{color:var(--fg); margin:0 auto; font-size:clamp(19px,2.6vw,24px); font-weight:600; letter-spacing:-.01em}
 
 /* search bar + gear menu button side by side (home page) */
