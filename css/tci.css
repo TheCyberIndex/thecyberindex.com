@@ -1,0 +1,454 @@
+:root{
+  --ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+  --mono:"SF Mono",ui-monospace,Menlo,"Cascadia Code",Consolas,monospace;
+  /* palette (macOS dark mode) */
+  --fg:#f5f5f7; --fg2:rgba(235,235,245,.74); --dim:rgba(235,235,245,.55); --faint:rgba(235,235,245,.4);
+  --hair:rgba(255,255,255,.1); --hair-hi:rgba(255,255,255,.18); --edge:rgba(255,255,255,.13);
+  --box:rgba(255,255,255,.055); --fill:rgba(255,255,255,.08); --fill2:rgba(255,255,255,.12); --sel:rgba(255,255,255,.14);
+  --link:#4aa3ff; --acc:#0a84ff; --acc-fill:#0a7aff; --acc-sel:#0a62d6;
+  --red:#ff6961; --green:#30d158; --amber:#ffd60a; --info:#64d2ff; --term:#5fd394;
+  /* panes + depth */
+  --glass:rgba(30,30,36,.5); --glass-hi:rgba(40,40,48,.66); --glass-pop:rgba(28,28,34,.78);
+  --blur:blur(30px) saturate(190%);
+  --shadow:0 16px 44px rgba(0,0,0,.5),0 2px 8px rgba(0,0,0,.28);
+  --inset:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 .5px rgba(255,255,255,.06);
+  --wall:linear-gradient(172deg,#101018 0%,#09090e 48%,#040406 100%);
+  --r:12px; --r-s:7px;
+  /* phase accents — solid system colours, no glow */
+  --linux:#f2c14e; --windows:#41b3ff; --macos:#c0c6d2; --recon:#4aa3ff; --enum:#30d1c8; --exploit:#ff6961; --webapp:#ff8c42; --privesc:#ffb340; --persist:#c77dff; --creds:#30d158; --ml:#64d2ff; --llm:#bf5af2; --ai:#ff5f9e; --foundations:#8c8aff;
+  --defense:#30d158; --networking:#4aa3ff; --hardening:#64d2ff; --incident:#ff9f0a; --forensics:#bf5af2;
+  --vulnerability:#ff6961; --infrastructure:#acb7cb; --identity:#c77dff; --cloudsecurity:#5ac8fa; --containers:#30d1c8;
+  --intel:#f2c14e; --personal:#5fd394; --cryptography:#8c8aff; --development:#ff8c42; --wireless:#64d2ff;
+  --malware:#ff5f9e; --governance:#c0c6d2; --mobile:#30d1c8; --physical:#f2c14e; --recovery:#30d158; --library:#8c8aff;
+  /* troubleshooting category accents */
+  --t-net:#4aa3ff; --t-access:#ffb340; --t-linux:#f2c14e; --t-windows:#41b3ff; --t-web:#ff8c42; --t-scan:#30d1c8; --t-creds:#30d158; --t-shells:#ff6961; --t-ad:#b388ff; --t-cloud:#5ac8fa;
+  --t-hardware:#acb7cb; --t-storage:#f2c14e; --t-dns:#4aa3ff; --t-certificates:#8c8aff; --t-monitoring:#30d158;
+  --t-vpn:#64d2ff; --t-virtualization:#30d1c8; --t-aiinfra:#ff5f9e; --t-email:#ff8c42; --t-incident:#ff6961;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; color:var(--fg); font:14px/1.55 var(--ui); -webkit-font-smoothing:antialiased;
+  background:var(--wall) fixed; min-height:100vh;
+}
+a{color:var(--link); text-decoration:none}
+a:hover{text-decoration:underline}
+::selection{background:rgba(10,132,255,.45); color:#fff}
+
+/* drifting coloured wallpaper orbs (the dark backdrop) */
+.orbs{position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden}
+.orbs i{position:absolute; border-radius:50%; opacity:.8; will-change:transform}
+.orbs .o1{left:-14vmax; top:-18vmax; width:62vmax; height:62vmax; background:radial-gradient(circle,rgba(94,92,230,.5),transparent 64%); animation:orb1 72s ease-in-out infinite alternate, breath 7s ease-in-out infinite alternate}
+.orbs .o2{right:-16vmax; bottom:-20vmax; width:62vmax; height:62vmax; background:radial-gradient(circle,rgba(255,149,0,.28),transparent 64%); animation:orb2 90s ease-in-out infinite alternate, breath 9s ease-in-out -3s infinite alternate}
+.orbs .o3{right:2vmax; top:-12vmax; width:48vmax; height:48vmax; background:radial-gradient(circle,rgba(255,55,95,.3),transparent 64%); animation:orb3 80s ease-in-out infinite alternate, breath 8s ease-in-out -5s infinite alternate}
+.orbs .o4{left:10vmax; bottom:-14vmax; width:44vmax; height:44vmax; background:radial-gradient(circle,rgba(48,213,200,.24),transparent 64%); animation:orb4 100s ease-in-out infinite alternate, breath 11s ease-in-out -2s infinite alternate}
+@keyframes orb1{to{transform:translate(16vmax,12vmax)}}
+@keyframes orb2{to{transform:translate(-14vmax,-10vmax)}}
+@keyframes orb3{to{transform:translate(-10vmax,14vmax)}}
+@keyframes orb4{to{transform:translate(12vmax,-12vmax)}}
+@keyframes breath{to{opacity:.55}}
+
+.wrap{position:relative; z-index:1; max-width:1120px; margin:0 auto; padding:0 20px 70px; overflow-x:hidden}
+
+/* ---- full-width menu bar (hidden on the home page; the gear menu replaces it there) ---- */
+body:has(#page-home:not([hidden])) .top{display:none}
+.top{position:sticky; top:10px; z-index:50; margin:10px 10px 0; display:flex; align-items:center; gap:10px;
+  padding:8px 12px; border-radius:14px;
+  background:var(--glass); border:1px solid var(--hair); backdrop-filter:var(--blur); -webkit-backdrop-filter:var(--blur);
+  box-shadow:0 10px 30px rgba(0,0,0,.35),var(--inset)}
+.top-home{width:34px; height:34px; flex:none; display:grid; place-items:center; border-radius:8px; border:1px solid var(--edge);
+  background:var(--fill); color:var(--fg2); cursor:pointer; box-shadow:var(--inset); transition:background .15s, color .15s}
+.top-home:hover{background:var(--fill2); color:var(--fg)}
+.top-brand{display:flex; align-items:center; gap:7px; min-width:0; font-size:14.5px}
+.top-brand b{font-weight:700; color:var(--fg); white-space:nowrap}
+.top-brand .sep{color:var(--faint)}
+.top-brand .cur{color:var(--fg2); font-weight:500; white-space:nowrap}
+.top-spacer{flex:1}
+.top .kbd{color:var(--dim); font-size:12px; white-space:nowrap}
+.top .kbd b{color:var(--fg2); font-weight:600; border:1px solid var(--edge); border-radius:5px; padding:1px 6px; margin:0 1px}
+
+/* ---- Pages dropdown (top-right) ---- */
+.menu-wrap{position:relative; flex:none}
+.menu-btn{display:inline-flex; align-items:center; gap:6px; height:32px; padding:0 11px 0 13px; border-radius:8px;
+  border:1px solid var(--edge); background:var(--fill); color:var(--fg2); font:600 13px var(--ui); cursor:pointer; box-shadow:var(--inset);
+  transition:background .15s, color .15s}
+.menu-btn:hover{background:var(--fill2); color:var(--fg)}
+.menu-btn svg{transition:transform .18s; opacity:.8}
+.menu-btn[aria-expanded="true"]{background:var(--fill2); color:var(--fg)}
+.menu-btn[aria-expanded="true"] svg{transform:rotate(180deg)}
+.menu-pop{position:absolute; right:0; top:calc(100% + 8px); min-width:210px; padding:6px; border-radius:12px; z-index:60;
+  background:var(--glass-pop); border:1px solid var(--hair-hi); backdrop-filter:var(--blur); -webkit-backdrop-filter:var(--blur);
+  box-shadow:var(--shadow)}
+.menu-pop[hidden]{display:none}
+.menu-pop a{display:flex; align-items:center; gap:10px; padding:9px 11px; border-radius:8px; color:var(--fg2);
+  font:500 13.5px var(--ui); cursor:pointer; white-space:nowrap}
+.menu-pop a:hover{background:var(--fill); color:var(--fg); text-decoration:none}
+.menu-pop a.on{background:var(--fill); color:var(--fg)}
+.menu-pop a .mi{width:8px; height:8px; border-radius:50%; background:var(--c,var(--acc)); flex:none}
+.menu-pop a .ext{margin-left:auto; color:var(--faint)}
+.menu-pop .sep{height:1px; background:var(--hair); margin:5px 4px}
+
+/* ---- pages ---- */
+.page[hidden]{display:none}
+.page-head{text-align:center; padding:56px 0 30px}
+.page-head h1{font-size:clamp(28px,4.5vw,42px); font-weight:700; letter-spacing:-.02em; margin:0 0 9px; color:var(--fg)}
+.page-head p{color:var(--fg2); margin:0 auto; max-width:540px; font-size:15px}
+
+/* ---- About page ---- */
+.about-body{max-width:640px; margin:0 auto}
+.about-body p{color:var(--fg2); font-size:15px; line-height:1.68; margin:0 0 14px}
+.about-body .about-warn{color:var(--amber); font-size:13.5px; margin-top:22px}
+.about-contact{margin-top:30px; padding-top:22px; border-top:1px solid var(--hair)}
+.about-contact h2{font-size:17px; font-weight:700; letter-spacing:-.01em; margin:0 0 8px; color:var(--fg)}
+.about-contact a{color:var(--link); text-decoration:none; font-weight:600}
+.about-contact a:hover{text-decoration:underline}
+
+
+/* ---- hero + search ---- */
+/* Landing view: vertically centre the wordmark + search in the viewport. Once a search or filter is active
+   (body.searching), fall back to a top-aligned layout so the results have room. */
+#page-home:not([hidden]){display:flex; flex-direction:column; justify-content:center; min-height:calc(100vh - 20px)}
+body.searching #page-home:not([hidden]){display:block; min-height:0}
+/* landing (home, before a search/filter): fit the viewport exactly so the page stays still (no scroll) until results appear */
+body:has(#page-home:not([hidden])):not(.searching) .wrap{padding-bottom:0}
+body:has(#page-home:not([hidden])):not(.searching) footer{display:none}
+.hero{text-align:center; padding:24px 0 16px}
+
+/* ---- the clock + Axiom, pinned to the page's top-right (home page only) ---- */
+.tci-corner{display:none; position:absolute; top:31vh; right:120px; z-index:3; flex-direction:column; align-items:center; text-align:center}
+body:has(#page-home:not([hidden])) .tci-corner{display:flex}
+.tci-clock{display:flex; flex-direction:column; align-items:center; gap:2px; color:var(--dim); font:400 12.5px/1.3 var(--ui); opacity:.85}
+.tci-clock b{font-size:15px; font-weight:500; font-variant-numeric:tabular-nums; color:var(--fg)}
+.tci-clock span{font-size:12.5px}
+.tci-axiom{position:relative; width:19em; height:15.7em; margin-top:8px; font-size:8.5px; line-height:1.12}
+.tci-axiom .mt-body{position:absolute; inset:0; overflow:visible; background:none; cursor:pointer}
+.tci-axiom .mt-body pre{position:absolute; left:50%; top:0; margin:0; transform:translateX(-50%); white-space:pre; font:700 8.5px/1.12 Consolas,ui-monospace,monospace; color:var(--info); pointer-events:none}
+.tci-axiom .mt-art{background:linear-gradient(100deg,#64d2ff,#0a84ff 30%,#8c8aff 52%,#bf5af2 72%,#ff375f); background-size:260% 100%;
+  -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 0 6px rgba(140,138,255,.5)); animation:tciAxiom 7s ease-in-out infinite alternate}
+@keyframes tciAxiom{0%{background-position:0% 50%}100%{background-position:100% 50%}}
+@media(prefers-reduced-motion:reduce){ .tci-axiom .mt-art{animation:none} }
+/* on narrow screens the margin disappears — hide this decorative corner so it never covers the hero */
+@media(max-width:1100px){ body:has(#page-home:not([hidden])) .tci-corner{display:none} }
+
+/* Wordmark: "glitch / RGB-split" logotype. A condensed monospaced word in near-white with two offset colour
+   channels (cyan + magenta) screened over it for a permanent chromatic-aberration fringe, plus intermittent
+   glitch slices. isolation:isolate keeps the screen blend inside the mark. */
+.hero-mark{position:relative; display:flex; justify-content:center; align-items:center;
+  margin:0 auto 22px; min-height:108px; isolation:isolate}
+/* The whole effect is tuned from these variables — change them to retune the lettering end to end:
+     --wm-font  typeface stack      --wm-base  core letter colour
+     --wm-c1    cyan channel        --wm-c2    magenta channel      --wm-halo  glow colour
+   The two channels are the ::before / ::after of .hero-word (their text comes from its data-text). */
+:root{
+  --wm-font:"Bahnschrift SemiBold Condensed","Bahnschrift Condensed","Bahnschrift","DIN Condensed","DIN Alternate","Oswald","Archivo Narrow","Haettenschweiler","Franklin Gothic Medium",Impact,"Arial Narrow",sans-serif;
+  --wm-base:#eaf0f8; --wm-c1:#16d6ff; --wm-c2:#ff2d95; --wm-halo:rgba(22,214,255,.30);
+}
+html[data-theme="carbon"]{--wm-base:#e7ebf1; --wm-c1:#9fb2c9; --wm-c2:#6c7a90; --wm-halo:rgba(150,166,188,.24)}
+html[data-theme="aurora"]{--wm-base:#eafff6; --wm-c1:#00ffb0; --wm-c2:#00c8ff; --wm-halo:rgba(0,255,170,.30)}
+html[data-theme="space"]{--wm-base:#eef1ff; --wm-c1:#5ac8ff; --wm-c2:#b26bff; --wm-halo:rgba(120,130,255,.32)}
+.hero-word{position:relative; z-index:1; display:inline-block; margin:0;
+  font-family:var(--wm-font); font-weight:600; font-stretch:condensed; font-size:clamp(38px,8vw,72px);
+  line-height:1.06; padding-bottom:.08em; letter-spacing:.012em;
+  transform:skewX(-9deg) scaleX(.97); transform-origin:center;
+  color:var(--wm-base); text-shadow:0 0 .3em var(--wm-halo), 0 3px 26px rgba(0,0,0,.5);
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility}
+.hero-word::before,.hero-word::after{content:attr(data-text); position:absolute; left:0; top:0; width:100%; height:100%;
+  padding-bottom:.08em; pointer-events:none; mix-blend-mode:screen; background:transparent}
+.hero-word::before{color:var(--wm-c2); transform:translate(-.045em,.01em); text-shadow:0 0 .24em var(--wm-c2);
+  animation:wmMag 13s steps(1,end) infinite}
+.hero-word::after{color:var(--wm-c1); transform:translate(.045em,-.01em); text-shadow:0 0 .24em var(--wm-c1);
+  animation:wmCyan 13s steps(1,end) infinite}
+/* Two short triple-stutter bursts per ~13s cycle — long calm resting stretches between them. */
+@keyframes wmCyan{
+  0%,31%{transform:translate(.045em,-.01em); clip-path:inset(0 0 0 0)}
+  31.6%{transform:translate(.14em,-.03em); clip-path:inset(6% 0 80% 0)}
+  32.2%{transform:translate(-.07em,0); clip-path:inset(64% 0 6% 0)}
+  32.8%{transform:translate(.1em,-.02em); clip-path:inset(40% 0 34% 0)}
+  33.4%,66%{transform:translate(.045em,-.01em); clip-path:inset(0 0 0 0)}
+  66.6%{transform:translate(-.1em,.02em); clip-path:inset(26% 0 50% 0)}
+  67.2%{transform:translate(.09em,0); clip-path:inset(72% 0 4% 0)}
+  67.8%,100%{transform:translate(.045em,-.01em); clip-path:inset(0 0 0 0)}
+}
+@keyframes wmMag{
+  0%,31%{transform:translate(-.045em,.01em); clip-path:inset(0 0 0 0)}
+  31.6%{transform:translate(-.14em,.03em); clip-path:inset(10% 0 74% 0)}
+  32.2%{transform:translate(.07em,0); clip-path:inset(58% 0 10% 0)}
+  32.8%{transform:translate(-.1em,.02em); clip-path:inset(44% 0 30% 0)}
+  33.4%,66%{transform:translate(-.045em,.01em); clip-path:inset(0 0 0 0)}
+  66.6%{transform:translate(.1em,-.02em); clip-path:inset(30% 0 46% 0)}
+  67.2%{transform:translate(-.09em,0); clip-path:inset(68% 0 8% 0)}
+  67.8%,100%{transform:translate(-.045em,.01em); clip-path:inset(0 0 0 0)}
+}
+@media(prefers-reduced-motion:reduce){ .hero-word::before,.hero-word::after{animation:none} }
+/* a narrow halo that hugs the wordmark (not a page-wide wash) */
+.hero-glow{position:absolute; z-index:0; top:50%; left:50%; transform:translate(-50%,-50%);
+  width:min(430px,84%); height:118px; border-radius:50%; pointer-events:none;
+  background:
+    radial-gradient(42% 60% at 30% 46%, rgba(255,45,149,.52), transparent 70%),
+    radial-gradient(44% 62% at 50% 40%, rgba(178,60,255,.48), transparent 72%),
+    radial-gradient(44% 62% at 68% 52%, rgba(47,107,255,.50), transparent 72%),
+    radial-gradient(40% 58% at 82% 46%, rgba(22,214,255,.42), transparent 70%);
+  filter:blur(30px) saturate(125%); opacity:.8}
+@media(max-width:560px){ .hero-mark{min-height:84px} .hero-glow{width:min(320px,88%); height:92px; filter:blur(24px)} }
+.hero .tagline{color:var(--fg); margin:0 auto; font-size:clamp(19px,2.6vw,24px); font-weight:600; letter-spacing:-.01em}
+
+/* search bar + gear menu button side by side (home page) */
+.hero-searchrow{display:flex; align-items:center; justify-content:center; gap:14px; max-width:700px; margin:30px auto 12px}
+.hero-searchrow .search{margin:0; flex:1 1 auto; min-width:0}
+
+/* gear button + animated "bubble" menu. The button mirrors the search bar: same dark-glass fill, border, radius,
+   inset shadow and the same animated multi-colour glow ring, so the two read as a matched pair. */
+.gear-wrap{position:relative; flex:none}
+.gear-wrap::before{content:""; position:absolute; inset:-5px; border-radius:23px; z-index:0; pointer-events:none;
+  background:conic-gradient(from var(--tci-a),#ff2d95,#b23cff,#2f6bff,#16d6ff,#2cf2a8,#ffd166,#ff6ad5,#ff2d95);
+  filter:blur(13px); opacity:.8; animation:searchGlow 7s linear infinite}
+.gear-wrap::after{content:""; position:absolute; inset:-2px; border-radius:20px; z-index:0; pointer-events:none;
+  background:conic-gradient(from calc(var(--tci-a) + 180deg),#ff2d95,#b23cff,#2f6bff,#16d6ff,#2cf2a8,#ffd166,#ff6ad5,#ff2d95);
+  filter:blur(4px); opacity:.55; animation:searchGlow 7s linear infinite}
+.gear-wrap:hover::before, .gear-wrap:has(.gear-btn[aria-expanded="true"])::before{opacity:1; filter:blur(16px)}
+.gear-btn{position:relative; z-index:1; width:54px; height:54px; border-radius:18px; display:grid; place-items:center; cursor:pointer;
+  background:#13141d; border:1px solid var(--edge); color:var(--fg2); box-shadow:inset 0 1px 2px rgba(0,0,0,.4);
+  transition:color .15s, border-color .15s}
+.gear-btn:hover, .gear-btn[aria-expanded="true"]{color:var(--fg); border-color:rgba(255,255,255,.22)}
+.gear-btn svg{transition:transform .35s cubic-bezier(.3,.8,.3,1.2)}
+.gear-btn[aria-expanded="true"] svg{transform:rotate(75deg)}
+.gear-pop{position:absolute; top:calc(100% + 12px); right:0; z-index:60; min-width:218px; padding:6px;
+  background:var(--glass-pop); border:1px solid var(--hair-hi); border-radius:14px;
+  backdrop-filter:var(--blur); -webkit-backdrop-filter:var(--blur); box-shadow:var(--shadow);
+  transform-origin:top right; transform:scale(.9) translateY(-6px); opacity:0; visibility:hidden; pointer-events:none;
+  transition:opacity .16s ease, transform .2s cubic-bezier(.2,.9,.3,1.25), visibility 0s linear .22s}
+.gear-pop.open{opacity:1; visibility:visible; pointer-events:auto; transform:scale(1) translateY(0);
+  transition:opacity .16s ease, transform .22s cubic-bezier(.2,.9,.3,1.25)}
+.gear-pop::before{content:""; position:absolute; top:-6px; right:18px; width:12px; height:12px; background:var(--glass-pop);
+  border-left:1px solid var(--hair-hi); border-top:1px solid var(--hair-hi); transform:rotate(45deg); border-top-left-radius:3px}
+.gear-item{display:flex; align-items:center; gap:11px; padding:10px 12px; border-radius:9px; color:var(--fg2);
+  font:500 14px var(--ui); cursor:pointer; white-space:nowrap; background:none; border:0; width:100%; text-align:left}
+.gear-item:hover{background:var(--fill); color:var(--fg); text-decoration:none}
+.gear-item.on{background:var(--fill); color:var(--fg)}
+.gear-item .mi{width:9px; height:9px; border-radius:50%; background:var(--c,var(--acc)); flex:none; box-shadow:0 0 9px var(--c,var(--acc))}
+.gear-item .chev{margin-left:auto; color:var(--faint); font-size:18px; line-height:1; padding-left:8px}
+@media(max-width:560px){ .gear-btn{width:50px; height:50px; border-radius:14px} }
+
+/* secondary (settings) menu inside the bubble */
+.gear-panel{display:flex; flex-direction:column; gap:2px; animation:gpIn .2s ease}
+.gear-panel[hidden]{display:none}
+.gear-panel.back{animation:gpInBack .2s ease}
+@keyframes gpIn{from{opacity:0; transform:translateX(12px)} to{opacity:1; transform:none}}
+@keyframes gpInBack{from{opacity:0; transform:translateX(-12px)} to{opacity:1; transform:none}}
+.gear-back{color:var(--fg2); font-weight:600}
+.gear-back .chev.back{margin-left:0; padding-left:0; padding-right:4px; font-size:19px}
+.gear-sep{height:1px; background:var(--hair); margin:5px 6px}
+.gear-section-label{font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--faint); padding:3px 12px 6px}
+.theme-list{display:flex; flex-direction:column; gap:2px}
+.theme-opt{display:flex; align-items:center; gap:11px; padding:9px 12px; border-radius:9px; cursor:pointer; color:var(--fg2);
+  font:500 14px var(--ui); background:none; border:0; width:100%; text-align:left}
+.theme-opt:hover{background:var(--fill); color:var(--fg)}
+.theme-opt.on{color:var(--fg)}
+.theme-opt .sw{width:24px; height:24px; border-radius:7px; flex:none; box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+.theme-opt .tick{margin-left:auto; color:var(--acc); display:inline-flex; opacity:0}
+.theme-opt.on .tick{opacity:1}
+
+/* ---- page themes (dark moods); default = Midnight = the base rules above ---- */
+/* Carbon: neutral, muted, calmer */
+html[data-theme="carbon"] .orbs .o1{background:radial-gradient(circle,rgba(120,132,155,.30),transparent 64%)}
+html[data-theme="carbon"] .orbs .o2{background:radial-gradient(circle,rgba(96,108,130,.24),transparent 64%)}
+html[data-theme="carbon"] .orbs .o3{background:radial-gradient(circle,rgba(78,96,124,.24),transparent 64%)}
+html[data-theme="carbon"] .orbs .o4{background:radial-gradient(circle,rgba(86,112,126,.20),transparent 64%)}
+html[data-theme="carbon"] .hero-glow{filter:blur(30px) saturate(100%); opacity:.7;
+  background:
+    radial-gradient(46% 62% at 38% 46%, rgba(130,148,176,.46), transparent 72%),
+    radial-gradient(46% 62% at 64% 54%, rgba(96,116,146,.40), transparent 72%)}
+html[data-theme="carbon"] .search::before, html[data-theme="carbon"] .gear-wrap::before{background:conic-gradient(from var(--tci-a),#6f7d92,#8a97ab,#5f6f88,#7e8ca2,#6f7d92)}
+html[data-theme="carbon"] .search::after, html[data-theme="carbon"] .gear-wrap::after{background:conic-gradient(from calc(var(--tci-a) + 180deg),#6f7d92,#8a97ab,#5f6f88,#7e8ca2,#6f7d92)}
+/* Aurora: vivid */
+html[data-theme="aurora"] .orbs .o1{background:radial-gradient(circle,rgba(0,255,170,.40),transparent 64%)}
+html[data-theme="aurora"] .orbs .o2{background:radial-gradient(circle,rgba(130,70,255,.38),transparent 64%)}
+html[data-theme="aurora"] .orbs .o3{background:radial-gradient(circle,rgba(0,200,255,.40),transparent 64%)}
+html[data-theme="aurora"] .orbs .o4{background:radial-gradient(circle,rgba(60,255,205,.32),transparent 64%)}
+html[data-theme="aurora"] .hero-glow{filter:blur(32px) saturate(140%); opacity:.95;
+  background:
+    radial-gradient(42% 60% at 28% 46%, rgba(0,255,170,.56), transparent 70%),
+    radial-gradient(44% 62% at 50% 38%, rgba(0,200,255,.54), transparent 72%),
+    radial-gradient(44% 62% at 74% 50%, rgba(150,80,255,.52), transparent 72%)}
+html[data-theme="aurora"] .search::before, html[data-theme="aurora"] .gear-wrap::before{background:conic-gradient(from var(--tci-a),#00ffaa,#00c8ff,#8c46ff,#00ffaa)}
+html[data-theme="aurora"] .search::after, html[data-theme="aurora"] .gear-wrap::after{background:conic-gradient(from calc(var(--tci-a) + 180deg),#00ffaa,#00c8ff,#8c46ff,#00ffaa)}
+/* Space: a WebGL deep field paints #spaceSky full-screen behind everything (js/space.js); the drifting orbs are replaced by the sky */
+#spaceSky{position:fixed; inset:0; width:100vw; height:100vh; z-index:0; display:block; pointer-events:none}
+html[data-theme="space"] body{background:#02030a fixed}
+html[data-theme="space"] .orbs{display:none}
+/* lift the real UI above the sky */
+html[data-theme="space"] .wrap, html[data-theme="space"] .topbar, html[data-theme="space"] footer{position:relative; z-index:1}
+html[data-theme="space"] .hero-glow{filter:blur(32px) saturate(130%); opacity:.85;
+  background:
+    radial-gradient(42% 60% at 32% 46%, rgba(90,140,255,.5), transparent 72%),
+    radial-gradient(44% 62% at 56% 40%, rgba(150,100,255,.48), transparent 72%),
+    radial-gradient(42% 58% at 74% 52%, rgba(60,210,255,.44), transparent 72%)}
+html[data-theme="space"] .search::before, html[data-theme="space"] .gear-wrap::before{background:conic-gradient(from var(--tci-a),#5a8cff,#9a6bff,#3cd2ff,#5a8cff)}
+html[data-theme="space"] .search::after, html[data-theme="space"] .gear-wrap::after{background:conic-gradient(from calc(var(--tci-a) + 180deg),#5a8cff,#9a6bff,#3cd2ff,#5a8cff)}
+
+/* rounded search bar wrapped in an animated multi-colour glow.
+   The colour wheel is spun in place via an animated @property angle — rotating the box itself
+   would sweep the wide element vertical and smear a beam down the page. */
+@property --tci-a{syntax:'<angle>'; inherits:false; initial-value:0deg}
+.search{position:relative; max-width:620px; margin:30px auto 12px; border-radius:18px}
+.search::before{content:""; position:absolute; inset:-5px; border-radius:23px; z-index:0; pointer-events:none;
+  background:conic-gradient(from var(--tci-a),#ff2d95,#b23cff,#2f6bff,#16d6ff,#2cf2a8,#ffd166,#ff6ad5,#ff2d95);
+  filter:blur(13px); opacity:.8; animation:searchGlow 7s linear infinite}
+.search::after{content:""; position:absolute; inset:-2px; border-radius:20px; z-index:0; pointer-events:none;
+  background:conic-gradient(from calc(var(--tci-a) + 180deg),#ff2d95,#b23cff,#2f6bff,#16d6ff,#2cf2a8,#ffd166,#ff6ad5,#ff2d95);
+  filter:blur(4px); opacity:.55; animation:searchGlow 7s linear infinite}
+.search:focus-within::before{opacity:1; filter:blur(16px)}
+.search input{position:relative; z-index:1; width:100%; height:54px; padding:0 48px 0 46px; font:16px var(--ui); color:var(--fg);
+  background:#13141d; border:1px solid var(--edge); border-radius:18px; outline:none;
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.4)}
+.search input:focus{border-color:rgba(255,255,255,.22)}
+.search input::placeholder{color:var(--dim)}
+.search .ico{position:absolute; z-index:2; left:17px; top:50%; transform:translateY(-50%); color:var(--dim); pointer-events:none}
+.search .clear{position:absolute; z-index:2; right:11px; top:50%; transform:translateY(-50%); background:var(--fill); border:0; color:var(--fg2);
+  font-size:17px; line-height:1; cursor:pointer; width:27px; height:27px; border-radius:50%; display:none}
+.search .clear:hover{background:var(--fill2); color:var(--fg)}
+.search.has .clear{display:grid; place-items:center}
+@keyframes searchGlow{to{--tci-a:360deg}}
+.count{text-align:center; color:var(--dim); font-size:12.5px; min-height:17px; margin-bottom:14px}
+
+/* ---- landing hint (shown until a search / filter is made) ---- */
+.hint{text-align:center; color:var(--dim); font-size:14px; padding:40px 20px 10px; line-height:1.7}
+.hint b{color:var(--fg2); font-weight:600}
+.hint .kbd{color:var(--fg2); font-weight:600; border:1px solid var(--edge); border-radius:5px; padding:1px 6px}
+
+/* ---- phase chips: macOS pills ---- */
+.chips{display:flex; flex-wrap:wrap; gap:7px; justify-content:center; margin:0 auto 24px; max-width:820px}
+.category-browser{max-width:820px; margin:0 auto 16px}
+.more-categories:not([hidden]){display:contents}
+#libraryFilters{max-width:820px; margin:0 auto 16px}
+.chip{display:inline-flex; align-items:center; gap:7px; padding:5px 12px; border-radius:999px; cursor:pointer;
+  background:var(--fill); border:1px solid var(--hair); color:var(--fg2); font:500 13px var(--ui); white-space:nowrap;
+  box-shadow:var(--inset),0 1px 1.5px rgba(0,0,0,.25); transition:background .15s, color .15s}
+.chip:hover{background:var(--fill2); color:var(--fg)}
+.chip .dot{width:8px; height:8px; border-radius:50%; background:var(--c,var(--acc)); flex:none}
+.chip.on{background:var(--acc-fill); border-color:transparent; color:#fff; font-weight:600}
+.chip.on .dot{background:rgba(255,255,255,.9)}
+.chip.no-results,.chip.no-results:hover{color:var(--faint); background:var(--box); border-color:var(--hair); box-shadow:none}
+.chip.no-results .dot{background:var(--faint)}
+.chip .n{color:var(--dim); font-weight:500}
+.chip.on .n{color:rgba(255,255,255,.75)}
+
+/* ---- phase section heading ---- */
+.phase-h{display:flex; align-items:center; gap:10px; margin:30px 2px 2px; padding-bottom:9px; border-bottom:1px solid var(--hair)}
+.phase-h .tile{width:22px; height:22px; border-radius:6px; flex:none; display:grid; place-items:center;
+  background:var(--c,var(--acc)); box-shadow:inset 0 .5px 0 rgba(255,255,255,.3),0 1px 2px rgba(0,0,0,.35)}
+.phase-h .tile::after{content:""; width:8px; height:8px; border-radius:2px; background:rgba(255,255,255,.9)}
+.phase-h h2{margin:0; font-size:17px; font-weight:700; letter-spacing:-.01em}
+.phase-h p{margin:0; color:var(--dim); font-size:12.5px}
+.phase-wrap{margin-bottom:4px}
+
+/* ---- card grid (System Settings grouped boxes) ---- */
+.grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:12px; margin-top:14px}
+.card{position:relative; min-width:0; background:var(--box); border:1px solid var(--hair); border-radius:var(--r); padding:15px 15px 13px;
+  box-shadow:var(--inset); display:flex; flex-direction:column; transition:background .15s, border-color .15s}
+.card:hover{background:var(--fill); border-color:var(--hair-hi)}
+.card-top{display:flex; align-items:center; gap:8px; margin-bottom:8px}
+.card-top .ph{width:7px; height:7px; border-radius:50%; background:var(--c,var(--acc)); flex:none}
+.card-top .tool{font-size:11px; font-weight:600; letter-spacing:.02em; text-transform:uppercase; color:var(--dim)}
+.card-top .danger{margin-left:auto; font-size:10.5px; font-weight:600; color:#ffe48a; border:1px solid rgba(255,214,10,.4);
+  background:rgba(255,214,10,.12); padding:1px 7px; border-radius:999px}
+.card h3{margin:0 0 5px; font-size:15px; font-weight:600; letter-spacing:-.01em}
+.card .desc{color:var(--fg2); font-size:13px; margin:0 0 11px; flex:1}
+/* search highlighting + relevance context (ranked results view) */
+mark{background:color-mix(in srgb, var(--acc) 34%, transparent); color:var(--fg); border-radius:3px; padding:0 1.5px; font-weight:600}
+.card-top .cat-chip{font-size:10px; font-weight:600; letter-spacing:.02em; text-transform:uppercase; color:var(--c,var(--dim));
+  border:1px solid color-mix(in srgb, var(--c,var(--hair)) 45%, transparent); border-radius:999px; padding:1px 8px; line-height:1.5}
+.card .why{display:block; font-size:12px; color:var(--fg2); background:var(--fill); border:1px solid var(--hair); border-radius:7px; padding:6px 9px; margin:0 0 11px}
+.card .why-k{display:inline-block; font-size:9.5px; font-weight:700; letter-spacing:.07em; text-transform:uppercase; color:var(--dim); margin-right:7px}
+.card .why mark{font-weight:700}
+.card .ref{font-size:12.5px; margin:-4px 0 10px}
+.card .ref a{overflow-wrap:anywhere}
+.card-top{flex-wrap:wrap}
+.usage-badge{font-size:10px; color:var(--fg2); border:1px solid var(--hair); border-radius:5px; padding:1px 6px}
+.usage-badge.risk{color:var(--dim)}
+.requirements,.consequences{font-size:12px; line-height:1.55; margin:0 0 10px; color:var(--fg2)}
+.consequences{color:var(--amber)}
+.usage-details{font-size:12.5px; color:var(--fg2); margin-top:12px; border-top:1px solid var(--hair); padding-top:8px}
+.usage-details summary{cursor:pointer; color:var(--link); font-weight:600}
+.usage-details dl{margin:10px 0 0}
+.usage-details dt{font-weight:600; color:var(--fg); margin-top:9px}
+.usage-details dd{margin:2px 0 0; overflow-wrap:anywhere; white-space:pre-wrap}
+.source-links,.related{display:flex; flex-wrap:wrap; gap:6px 12px; margin-top:10px; font-size:12px; overflow-wrap:anywhere}
+.library-card{grid-column:1/-1}
+.library-table{max-width:100%; overflow-x:auto; margin:8px 0}
+.library-table table{border-collapse:collapse; width:100%; font-size:12.5px; text-align:left; min-width:500px}
+.library-table th,.library-table td{padding:9px 10px; border-bottom:1px solid var(--hair); vertical-align:top}
+.library-table th{color:var(--fg); background:var(--fill)}
+.library-table td{color:var(--fg2); overflow-wrap:anywhere}
+.library-table td:first-child{font-weight:600; color:var(--fg)}
+.library-filters{display:flex; flex-wrap:wrap; justify-content:center; gap:7px; width:100%; margin-top:8px; padding-top:12px; border-top:1px solid var(--hair)}
+.chip:focus-visible,.library-table:focus-visible,.usage-details summary:focus-visible{outline:2px solid var(--link); outline-offset:3px}
+.sr-only{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; border:0}
+
+/* code block w/ copy — macOS Terminal: dark surface, soft green mono, no glow */
+/* code block — each command is its own terminal line with its own copy button */
+.code{min-width:0; max-width:100%; margin-top:auto; display:flex; flex-direction:column; gap:6px}
+.cmd-line{position:relative; min-width:0}
+.cmd-line pre{margin:0; background:rgba(0,0,0,.3); border:1px solid var(--hair); border-radius:8px; padding:10px 42px 10px 12px;
+  overflow-x:auto; font:12.5px/1.5 var(--mono); color:var(--term); white-space:pre; scrollbar-width:thin}
+.cmd-line pre::-webkit-scrollbar{height:6px}
+.cmd-line pre::-webkit-scrollbar-thumb{background:rgba(255,255,255,.16); border-radius:99px}
+.copy{position:absolute; top:50%; transform:translateY(-50%); right:7px; width:28px; height:28px; border-radius:6px; border:1px solid var(--edge);
+  background:var(--fill); color:var(--fg2); cursor:pointer; display:grid; place-items:center;
+  box-shadow:var(--inset); transition:background .15s, color .15s}
+.copy:hover{background:var(--fill2); color:var(--fg)}
+.copy.done{color:var(--green); border-color:rgba(48,209,88,.5)}
+
+/* notes — prose shown AFTER the code, never inside it */
+.note{margin-top:10px; font-size:12.5px; line-height:1.55; color:var(--dim)}
+.note-k{display:inline-block; font-size:10px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--fg2);
+  background:var(--fill); border:1px solid var(--hair); border-radius:5px; padding:1px 6px; margin-right:6px; vertical-align:1px}
+
+.tags{display:flex; flex-wrap:wrap; gap:6px; margin-top:11px}
+.tag{font-size:11px; color:var(--dim); background:var(--fill); border:1px solid var(--hair); border-radius:5px; padding:2px 7px; cursor:pointer}
+.tag:hover{color:var(--link); border-color:var(--edge)}
+
+.empty{text-align:center; color:var(--fg2); padding:64px 20px}
+.empty b{display:block; color:var(--fg); font-size:16px; margin-bottom:6px; font-weight:600}
+
+/* ---- troubleshooting guides (part of the main catalogue; problem -> cause -> Check -> Fix) ---- */
+.cat-divider{display:flex; align-items:center; gap:14px; margin:38px 2px 4px; color:var(--fg2); font-size:11.5px; font-weight:700; letter-spacing:.09em; text-transform:uppercase}
+.cat-divider::before,.cat-divider::after{content:""; height:1px; background:var(--hair); flex:1}
+.fix-card .desc{flex:0 1 auto; margin-bottom:0}
+.fix-card .symptom{display:flex; gap:7px; align-items:baseline; margin:0 0 10px; padding:7px 10px; font-size:12.5px; line-height:1.5;
+  color:var(--fg2); background:rgba(255,105,97,.09); border:1px solid rgba(255,105,97,.22); border-left:3px solid var(--red); border-radius:7px}
+.fix-card .symptom .sym-k{flex:none; font-size:10px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:#ff9a93}
+.fix-block{margin-top:11px}
+.fix-block .blk-k{display:inline-block; margin-bottom:6px; padding:1px 7px; border-radius:5px; font-size:10px; font-weight:700;
+  letter-spacing:.05em; text-transform:uppercase; border:1px solid var(--hair)}
+.blk-k.check{color:var(--info); background:rgba(100,210,255,.1); border-color:rgba(100,210,255,.3)}
+.blk-k.fix{color:var(--green); background:rgba(48,209,88,.1); border-color:rgba(48,209,88,.3)}
+.blk-k.steps{color:var(--fg2); background:var(--fill); border-color:var(--hair)}
+.code.flush{margin-top:0}
+.cmd-cap{font:12px/1.5 var(--mono); color:var(--dim); padding:1px 2px 2px}
+.fix-steps{margin:2px 0 0; padding-left:20px; color:var(--fg2); font-size:13px; line-height:1.6}
+.fix-steps li{margin-bottom:3px}
+
+/* ---- training (Keep Learning page) + footer ---- */
+.train-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:11px}
+.train-card{display:block; background:var(--box); border:1px solid var(--hair); border-radius:10px; padding:13px 15px; box-shadow:var(--inset); transition:background .15s}
+.train-card:hover{background:var(--fill); text-decoration:none}
+.train-card b{color:var(--fg); display:block; margin-bottom:3px; font-weight:600}
+.train-card span{color:var(--dim); font-size:12.5px}
+footer{margin-top:54px; text-align:center; color:var(--dim); font-size:12.5px; border-top:1px solid var(--hair); padding-top:22px}
+footer .warn{color:#ffe48a; margin-bottom:6px}
+
+.toast{position:fixed; left:50%; bottom:24px; transform:translate(-50%,16px); background:var(--glass-pop); color:var(--fg);
+  border:1px solid var(--hair-hi); border-radius:12px; padding:9px 17px; font:500 13px var(--ui); opacity:0; pointer-events:none;
+  backdrop-filter:var(--blur); -webkit-backdrop-filter:var(--blur); box-shadow:var(--shadow); transition:opacity .2s, transform .2s; z-index:200}
+.toast.on{opacity:1; transform:translate(-50%,0)}
+
+@media(max-width:600px){
+  .wrap{padding:0 14px 54px}
+  .hero{padding:34px 0 16px}
+  .grid{grid-template-columns:1fr}
+  .top .kbd{display:none}
+  .top-brand .sep,.top-brand .cur{display:none}
+}
+@media(prefers-reduced-motion:reduce){.orbs i{animation:none!important} *{transition:none!important}}

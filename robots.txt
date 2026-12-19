@@ -1,0 +1,6 @@
+# TheCyberIndex — https://thecyberindex.com/
+# Public reference site. All crawlers welcome.
+User-agent: *
+Allow: /
+
+Sitemap: https://thecyberindex.com/sitemap.xml
